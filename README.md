@@ -2,15 +2,13 @@
 
 We developed this capstone during SDAIA Academy’s **أساليب تعلم الآلة المتقدمة** (Advanced Machine Learning Methods) training program. We used the AE-201 course notebook and synthetic dataset.
 
-**SDAIA Academy on GitHub** · [@SDAIAAcademy](https://github.com/SDAIAAcademy) · <https://github.com/SDAIAAcademy>
-
 ## Who should the club call?
 
 The retention team can call up to 20% of members whose subscriptions expire next month. Before each month begins, the model ranks expiring memberships by the probability of non-renewal (`lapsed = 1`). Each of the 12,000 records represents one membership expiry. A member can appear more than once.
 
 ## How to run and use the notebook
 
-1. [Open the notebook in Google Colab](https://colab.research.google.com/github/nabil00alsaigal-droid/PPgroup/blob/main/Wadi_Capstone_Demo.ipynb) and click **Connect**.
+1. [Open the notebook in Google Colab](https://colab.research.google.com/github/AzizSQL/Wadi-Fitness-Clubs/blob/main/Wadi_Capstone_Demo.ipynb) and click **Connect**.
 2. Select **Runtime → Run all**. The notebook downloads [gym_renewals.csv](https://github.com/SDAIAAcademy/ae-201/blob/main/labs/capstone/gym_renewals.csv) if the file is missing. No manual data upload is required.
 3. Go to **Final Test Evaluation** to see the results, confusion matrix and breakdown by membership plan. In Colab's **Files** panel, open `results/final.json` for overall metrics or `results/test_slices.csv` for plan-level results.
 
@@ -41,3 +39,12 @@ We estimated **SAR 31,025 in net savings** compared with making no calls. Each c
 ## Reproducibility
 
 The [notebook](Wadi_Capstone_Demo.ipynb) uses Python, pandas, NumPy, scikit-learn and Matplotlib with a random seed of 42. It generates `results/run_log.json` and `requirements-lock.txt` in the runtime. If running locally, use a separate working folder because the reporting cell writes a new `README.md`.
+
+## Acknowledgements
+
+This project was developed as part of the Advanced Machine Learning Methods training program at SDAIA Academy (AE-201).
+
+The dataset and project brief were provided by SDAIA Academy. We thank the course trainer for the guidance and support throughout the program.
+
+- SDAIA Academy: https://github.com/SDAIAAcademy
+- Course Resources: https://github.com/SDAIAAcademy/ae-201
