@@ -1,30 +1,43 @@
-# Wadi Fitness Clubs — Membership Renewal
+# Wadi Fitness Clubs — Membership Non-Renewal Prediction
 
-AE-201 capstone using the course notebook and data from [@SDAIAAcademy](https://github.com/SDAIAAcademy).
+We developed this capstone during SDAIA Academy’s **أساليب تعلم الآلة المتقدمة** (Advanced Machine Learning Methods) training program. We used the AE-201 course notebook and synthetic dataset.
+
+**SDAIA Academy on GitHub** · [@SDAIAAcademy](https://github.com/SDAIAAcademy) · <https://github.com/SDAIAAcademy>
 
 ## Who should the club call?
 
-The club can call up to 20% of members whose subscriptions expire next month. We used 12,000 records to rank expiring memberships by the risk of non-renewal (`lapsed = 1`).
+The retention team can call up to 20% of members whose subscriptions expire next month. Before each month begins, the model ranks expiring memberships by the probability of non-renewal (`lapsed = 1`). Each of the 12,000 records represents one membership expiry. A member can appear more than once.
 
-## What we did and why
+## How to run and use the notebook
 
-- **Prevented leakage.** The exit survey revealed the outcome. The member lapse rate could include future information. Removing both reduced average validation ROC AUC from nearly 1.00 to 0.779, a more realistic result.
-- **Tested on later months.** We used four time-based splits with a one-month gap to allow renewals to be recorded. Each round used only training rows to learn the preprocessing rules.
-- **Compared four approaches.** We chose logistic regression because it gave the best ranking and the highest expected savings across the validation rounds.
+1. [Open the notebook in Google Colab](https://colab.research.google.com/github/nabil00alsaigal-droid/PPgroup/blob/main/Wadi_Capstone_Demo.ipynb) and click **Connect**.
+2. Select **Runtime → Run all**. The notebook downloads [gym_renewals.csv](https://github.com/SDAIAAcademy/ae-201/blob/main/labs/capstone/gym_renewals.csv) if the file is missing. No manual data upload is required.
+3. Go to **Final Test Evaluation** to see the results, confusion matrix and breakdown by membership plan. In Colab's **Files** panel, open `results/final.json` for overall metrics or `results/test_slices.csv` for plan-level results.
 
-| Policy | Average precision | Expected saving per expiry |
+The call policy ranks eligible memberships within each month. It selects those with a predicted risk of at least **31.82%** (rounded), up to the **20% monthly limit**. If more members qualify, those with the highest risk come first.
+
+## Technical approach
+
+- **Validation.** We used four chronological validation rounds with a one-month gap to allow renewal outcomes to become available. We reserved March–June 2026 for a single final evaluation.
+- **Leakage checks.** The exit survey revealed the outcome. The member lapse rate could include current or future outcomes. Excluding the survey reduced mean validation ROC AUC from nearly 1.00 to 0.912. Excluding the rate as well brought it to 0.779.
+- **Preprocessing.** We kept nine features and excluded identifiers and age from the model. Each training fold supplied the imputation values and one-hot categories. We standardised numeric inputs for logistic regression.
+- **Model selection.** We compared four approaches on the same validation periods. Logistic regression ranked non-renewals best and delivered the highest mean expected saving.
+
+| Approach | Mean average precision | Mean expected saving per expiry |
 |---|---:|---:|
 | No calls | 0.230 | SAR 0.00 |
-| Low visits | 0.407 | SAR 8.63 |
+| Five or fewer visits in 30 days | 0.407 | SAR 8.63 |
 | Logistic regression | 0.522 | SAR 10.47 |
 | Gradient-boosted trees | 0.485 | SAR 9.58 |
 
-## What we found
+Monthly plans had the lowest validation recall. Adding a decline-in-visits feature to the tree model reduced monthly recall from 21.53% to 20.80%. In a paired bootstrap comparison by member, neither tree model cleared our required improvement of SAR 2 per expiry over logistic regression.
 
-A call costs SAR 25. We assumed it prevents one in four potential lapses, each worth SAR 600. We chose a 31.82% risk threshold on validation data and kept the monthly 20% limit.
+## Final results and limitations
 
-In the final four months, the model selected **505 of 2,533** expiring memberships. Of those selected, 291 did not renew. That gives **57.62% precision** and **38.54% recall**. Estimated net savings were **SAR 31,025** compared with making no calls. Actual savings depend on whether calls change renewal decisions.
+We fixed the model, features and threshold before testing. The policy selected **505 of 2,533** expiring memberships. Of those selected, 291 did not renew. Precision was **57.62%** and recall was **38.54%**.
 
-## Run the notebook
+We estimated **SAR 31,025 in net savings** compared with making no calls. Each call costs SAR 25, and we assumed it prevents one in four potential lapses worth SAR 600 each. A real campaign would need to verify that assumption. Use the scores only to prioritise outreach. They should never determine pricing or renewal eligibility.
 
-Open [Wadi_Capstone_Demo.ipynb](Wadi_Capstone_Demo.ipynb) in Google Colab and select **Runtime → Run all**. The notebook downloads the [dataset](https://github.com/SDAIAAcademy/ae-201/blob/main/labs/capstone/gym_renewals.csv) and generates the results in the runtime.
+## Reproducibility
+
+The [notebook](Wadi_Capstone_Demo.ipynb) uses Python, pandas, NumPy, scikit-learn and Matplotlib with a random seed of 42. It generates `results/run_log.json` and `requirements-lock.txt` in the runtime. If running locally, use a separate working folder because the reporting cell writes a new `README.md`.
